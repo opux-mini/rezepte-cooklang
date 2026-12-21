@@ -4,9 +4,9 @@ Gegenstück zur `mealie-json-konvention.md`. Entstanden bei der Konvertierung de
 
 ## Mengen
 
-**Dezimaltrennzeichen ist der Punkt, nie das Komma.** `@Knoblauchpulver{0.5%TL}`, nicht `{0,5%TL}`. Cooklang kennt Punkt-Dezimalzahlen und Brüche (`1/2`); das deutsche Komma ist nicht spezifiziert und würde beim Portionen-Skalieren vermutlich als Text durchgereicht. Gemischte Brüche (`1 1/4`) sind ebenfalls nicht dokumentiert — deshalb durchgängig Punkt, eine Regel ohne Sonderfälle (`1.25`, `0.75`).
+**Dezimaltrennzeichen ist der Punkt, nie das Komma.** `@Knoblauchpulver{0.5%TL}`, nicht `{0,5%TL}`. Cooklang kennt Punkt-Dezimalzahlen und Brüche (`1/2`); das deutsche Komma ist nicht spezifiziert und würde beim Portionen-Skalieren vermutlich als Text durchgereicht. Gemischte Brüche (`1 1/4`) sind inzwischen spezifiziert, trotzdem bleibt es bei durchgängig Punkt, eine Regel ohne Sonderfälle (`1.25`, `0.75`).
 
-**Bereiche: unterer Wert in den Timer, Spannweite in den Text.** `~{30%Minuten} simmern lassen (30 bis 40 Minuten)`. Timer nehmen nur einen Wert.
+**Bereiche als echter Bereich (seit 21.12.2026).** `~{30-40%Minuten} simmern lassen`, `@Knoblauch{2-3%Zehen}`. Bindestrich ohne Leerzeichen. Bereiche sind seit der aktuellen Spezifikation Zahlen: sie skalieren an beiden Enden und werden auf der Einkaufsliste addiert; Timer starten beim unteren Wert. Vorher stand der untere Wert im Timer und die Spanne als Klartext dahinter.
 
 **Einkaufsmenge an die Zutat, Teilmenge in den Text.** Wenn im Schritt weniger verbraucht wird als eingekauft: `von der @Gemüsebrühe{500%ml} 320 bis 380 ml angießen`. Sonst stimmt die Einkaufsliste nicht.
 
@@ -16,9 +16,9 @@ Gegenstück zur `mealie-json-konvention.md`. Entstanden bei der Konvertierung de
 
 **Singular und kanonisch.** Cooklang hat keine Pluralbehandlung — `@Ei{4}` und `@Karotte{1}`, nicht mal „Ei" und mal „Eier", sonst stehen zwei Einträge auf der Einkaufsliste.
 
-**Keine Modifikatoren im Namen.** Zubereitungs- und Sortenhinweise als Klartext dahinter: `@Kreuzkümmel{1%TL}, gemahlen` statt `@gemahlener Kreuzkümmel{1%TL}`; `@Kartoffeln{1%kg} (vorwiegend festkochend)`. Deklinierte Formen im Namen erzeugen sonst drei Varianten derselben Zutat.
+**Keine Modifikatoren im Namen.** Zubereitungs- und Sortenhinweise in Klammern direkt ohne Leerzeichen hinter der Zutat: `@Kreuzkümmel{1%TL}(gemahlen)` statt `@gemahlener Kreuzkümmel{1%TL}`; `@Kartoffel{1%kg}(vorwiegend festkochend)`. Deklinierte Formen im Namen erzeugen sonst drei Varianten derselben Zutat. Ohne Leerzeichen ist das die Kurzform der Spezifikation (Short-hand preparation): der Hinweis erscheint dann auch in der Zutatenliste. Bis 21.12.2026 stand er als Klartext mit Leerzeichen oder Komma dahinter.
 
-**Optional und Alternativen als Klartext in Klammern.** `(optional)`, `(ersatzweise 50 g mehr Paniermehl)` — wie in der Mealie-Konvention.
+**Optional mit `@?`, Alternativen als Hinweis.** `@?Chiliflocken{1%Prise}`, `@Panko{70%g}(ersatzweise Semmelbrösel)`. Optionale Zutaten werden in der Zutatenliste markiert und stehen nicht automatisch auf der Einkaufsliste; optionales Gerät entsprechend `#?Spritzschutz{}`. Bis 21.12.2026 stand `(optional)` als Klartext.
 
 **Gleiche Zutat mehrfach einfach an jeder Stelle nennen.** `@Mehl{400%g}` im Spätzleteig und `@Mehl{30%g}` in der Einbrenne: Cooklang summiert das für die Einkaufsliste auf 430 g. In Mealie standen dafür zwei getrennte Zeilen mit Notiz.
 
@@ -28,7 +28,7 @@ Gegenstück zur `mealie-json-konvention.md`. Entstanden bei der Konvertierung de
 
 **Ein Absatz = ein Schritt.** Leerzeile trennt.
 
-**Notizen mit `>`** für alles, was kein Arbeitsschritt ist: Rezeptbeschreibung am Anfang, Warnungen, Richtwerte.
+**Notizen mit `>`** für alles, was kein Arbeitsschritt ist: Warnungen, Richtwerte, Tipps. Die Rezeptbeschreibung steht seit 21.12.2026 als `description` im Frontmatter. In Notizen ist sparsames Markdown erlaubt (`**fett**`, `*kursiv*`, `[Text](URL)`); CookCLI 0.42 zeigt es noch als Rohtext.
 
 **Kochgeschirr mit `#`**, mehrteilige Namen immer mit `{}`: `#weiten Topf{}`. Mealies Tools-Feature bleibt weiter ungenutzt — in Cooklang steht das Gerät ohne Zusatzaufwand im Fließtext.
 
@@ -36,13 +36,13 @@ Gegenstück zur `mealie-json-konvention.md`. Entstanden bei der Konvertierung de
 
 ## Metadaten (YAML-Frontmatter)
 
-Belegt sind `title`, `servings`, `prep_time`, `cook_time`, `source`, `tags`. Die Mealie-Kategorie wandert als **erster Tag** mit (`tags: [Hauptgericht, Lamm, Usbekisch]`), da Cooklang Kategorie und Tag nicht trennt.
+Belegt sind `title`, `servings`, `prep time`, `cook time`, `description`, `source`, `tags` (kanonische Schlüssel der Cooklang-Konventionen; bis 21.12.2026 `prep_time`/`cook_time` und die Beschreibung als Notiz). Zeiten im Format `HhMm`: `20m`, `1h30m`. Die Mealie-Kategorie wandert als **erster Tag** mit (`tags: [Hauptgericht, Lamm, Usbekisch]`), da Cooklang Kategorie und Tag nicht trennt.
 
 **Dateiname = Rezepttitel**, da die Apps danach sortieren und suchen.
 
 ## Was beim Wechsel verloren geht
 
-Kein Cooklang-Gegenstück haben: **Bewertung** (`rating`, z. B. 5 bei den Nuggets), **lastMade**, **Bilder**, sowie die **Trennung von Kategorie und Tag**. Wenn sich diese Felder im Alltag als wichtig erweisen, ist das ein Argument für Mealie — bitte während der Testphase bewusst beobachten.
+Kein Cooklang-Gegenstück haben: **Bewertung** (`rating`, z. B. 5 bei den Nuggets), **lastMade** sowie die **Trennung von Kategorie und Tag**. Bilder gehen über die Konvention `Titel.jpg` neben `Titel.cook`. Wenn sich diese Felder im Alltag als wichtig erweisen, ist das ein Argument für Mealie — bitte während der Testphase bewusst beobachten.
 
 ## Beobachtung aus der Migration
 
@@ -59,13 +59,19 @@ Der Plov-Export zeigt Mealie-Parserschaden: Bei Kreuzkümmel (`1.25`) und Korian
 Festgelegt, damit die Einkaufsliste über alle Rezepte einen Eintrag pro Zutat zeigt:
 
 - Zählbares im Singular, auch bei Gewichtsangabe: `@Kartoffel{1%kg}`, `@Karotte{250%g}`, `@Tomate{400%g}`, `@Kirschtomate{200%g}`, `@Champignon{400%g}`, `@Zwiebel{2}`. Sammelbegriffe im üblichen Plural: `@Erbsen`, `@Rosinen`, `@Pinienkerne`, `@Tellerlinsen`, `@Cornflakes`.
-- `@Karotte` statt Möhre, `@Muskatnuss` statt Muskat, `@Mehl` statt Weizenmehl, `@Hähnchenbrustfilet` statt Hähnchenbrust, `@Hähnchenschenkel` statt Hähnchenschlegel, `@Öl` statt Pflanzenöl, `@passierte Tomaten` statt Tomatenpassata, `@Pfeffer{} (schwarz)` statt `@schwarzer Pfeffer`, `@Paprika{1} (rot)` statt `@rote Paprika`, `@Petersilie{} (glatt)`, `@Paprikapulver{1%TL}, edelsüß`.
+- `@Karotte` statt Möhre, `@Muskatnuss` statt Muskat, `@Mehl` statt Weizenmehl, `@Hähnchenbrustfilet` statt Hähnchenbrust, `@Hähnchenschenkel` statt Hähnchenschlegel, `@Öl` statt Pflanzenöl, `@passierte Tomaten` statt Tomatenpassata, `@Pfeffer{}(schwarz)` statt `@schwarzer Pfeffer`, `@Paprika{1}(rot)` statt `@rote Paprika`, `@Petersilie{}(glatt)`, `@Paprikapulver{1%TL}(edelsüß)`.
 - Knoblauch durchgängig `@Knoblauch{N%Zehen}`, auch bei einer Zehe. Gerät: `#Heißluftfritteuse{}`.
 
 ## Kennzeichnung ergänzter Mengen
 
-Rezepte, die aus Prosa ohne feste Mengen übernommen wurden, tragen direkt unter der Beschreibung die Notiz `> Mengen ergänzt, noch nicht gekocht — beim ersten Mal prüfen.` Nach dem ersten Kochen die Notiz entfernen oder die Mengen korrigieren.
+Rezepte, die aus Prosa ohne feste Mengen übernommen wurden, tragen direkt unter dem Frontmatter die Notiz `> Mengen ergänzt, noch nicht gekocht — beim ersten Mal prüfen.` Nach dem ersten Kochen die Notiz entfernen oder die Mengen korrigieren.
 
-## Beobachtung: Zeitangaben im Frontmatter
+## Zeitangaben im Frontmatter
 
-CookCLI 0.40 meldet bei `prep_time: 30 Minuten` „Unsupported value" und behält den Text nur als Zeichenkette; `30 min`, `30 minutes` oder `1h 25m` erkennt es als Dauer. Bisher bewusst bei „Minuten" geblieben — die Umstellung wäre ein einmaliges sed über alle Dateien, falls die Apps die erkannte Dauer irgendwo nutzen.
+CookCLI 0.40 meldete bei `prep_time: 30 Minuten` „Unsupported value" und behielt den Text nur als Zeichenkette. Seit 21.12.2026 stehen die Zeiten als `prep time: 30m` / `cook time: 1h30m`; CookCLI 0.42 erkennt sie als Dauer und zeigt die Gesamtzeit an.
+
+## Anpassung an die Cooklang-Spezifikation (21.12.2026)
+
+Alle Rezepte wurden auf die aktuelle Spezifikation (github.com/cooklang/spec) umgestellt: kanonische Zeitschlüssel, `description`, Hinweise als Kurzform, `@?` für Optionales, echte Timer-Bereiche. Zutaten und Mengen sind dabei unverändert geblieben (mit CookCLI 0.42 vorher/nachher verglichen).
+
+**Feste Mengen mit `=`**, wenn eine Menge beim Skalieren nicht mitwachsen soll, etwa pro Packung oder pro Form: `@Trockenhefe{=1%Packung}`, `@Lorbeerblatt{=2}`. Nicht für normal mitwachsende Gewürze.
